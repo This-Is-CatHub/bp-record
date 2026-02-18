@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blood Pressure Logger</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center p-6">
+  <div class="max-w-2xl w-full">
+    <h1 class="text-2xl font-bold mb-4 text-center">บันทึกค่าความดันโลหิต</h1>
+
+    <!-- Form -->
+    <div class="bg-white p-4 rounded-2xl shadow mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <input id="sys" type="number" placeholder="SYS" class="border rounded-xl p-2 w-full" />
+        <input id="dia" type="number" placeholder="DIA" class="border rounded-xl p-2 w-full" />
+        <input id="pulse" type="number" placeholder="Pulse" class="border rounded-xl p-2 w-full" />
+      </div>
+      <button onclick="addRecord()" class="mt-4 w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-xl">บันทึก</button>
+    </div>
+
+    <!-- History -->
+    <div class="bg-white p-4 rounded-2xl shadow">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="font-semibold">ประวัติย้อนหลัง</h2>
+        <button onclick="clearAll()" class="text-red-500 text-sm">ล้างข้อมูล</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-center border-collapse">
+          <thead>
+            <tr class="bg-gray-200">
+              <th class="p-2">วันที่</th>
+              <th class="p-2">SYS</th>
+              <th class="p-2">DIA</th>
+              <th class="p-2">Pulse</th>
+            </tr>
+          </thead>
+          <tbody id="history"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+function getData(){
+  return JSON.parse(localStorage.getItem('bpData') || '[]');
+}
+
+function saveData(data){
+  localStorage.setItem('bpData', JSON.stringify(data));
+}
+
+function addRecord(){
+  const sys = document.getElementById('sys').value;
+  const dia = document.getElementById('dia').value;
+  const pulse = document.getElementById('pulse').value;
+
+  if(!sys || !dia || !pulse){
+    alert('กรอกข้อมูลให้ครบ');
+    return;
+  }
+
+  const record = {
+    date: new Date().toLocaleString(),
+    sys, dia, pulse
+  };
+
+  const data = getData();
+  data.unshift(record);
+  saveData(data);
+  render();
+
+  document.getElementById('sys').value='';
+  document.getElementById('dia').value='';
+  document.getElementById('pulse').value='';
+}
+
+function clearAll(){
+  if(confirm('ลบข้อมูลทั้งหมด?')){
+    localStorage.removeItem('bpData');
+    render();
+  }
+}
+
+function render(){
+  const tbody = document.getElementById('history');
+  tbody.innerHTML='';
+  const data = getData();
+
+  data.forEach(r=>{
+    tbody.innerHTML += `
+      <tr class="border-b">
+        <td class="p-2">${r.date}</td>
+        <td class="p-2">${r.sys}</td>
+        <td class="p-2">${r.dia}</td>
+        <td class="p-2">${r.pulse}</td>
+      </tr>`;
+  });
+}
+
+render();
+</script>
+</body>
+</html>
